@@ -1,3 +1,4 @@
+```yaml
 name: Build MTFX Telegram Android
 
 on:
@@ -5,3 +6,49 @@ on:
   push:
     branches:
       - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Telegram Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout Telegram source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Verify source and environment
+        run: |
+          java -version
+          docker --version
+          git submodule status
+          test -f Dockerfile
+
+      - name: Build Telegram Docker image
+        run: |
+          docker build \
+            --progress=plain \
+            -t mtfx-telegram-builder .
+
+      - name: Compile Telegram Android
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/home/source" \
+            mtfx-telegram-builder
+
+      - name: Upload APK and AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: MTFX-Telegram-Original-Build
+          path: |
+            TMessagesProj/build/outputs/apk/**/*.apk
+            TMessagesProj/build/outputs/bundle/**/*.aab
+          if-no-files-found: error
+          retention-days: 30
+```
