@@ -50,4 +50,3 @@ jobs:
             TMessagesProj/build/outputs/bundle/**/*.aab
           if-no-files-found: error
           retention-days: 30
-```
